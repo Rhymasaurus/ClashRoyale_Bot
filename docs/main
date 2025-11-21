@@ -1,0 +1,128 @@
+# Duality Model Architecture for Clash Royale Bot System
+
+## Overview
+
+This architecture uses a two-tier neural model system to maximize both **scalability** and **performance**:
+
+* **Lightweight Student Models** run in large numbers inside containerized Android emulator environments. They play real matches and generate massive experience data.
+* **Heavyweight Teacher Model** runs centrally on a GPU-backed EC2 instance. It uses aggregated experience from all students to update a high-capacity neural network.
+* Teacher knowledge is periodically **distilled** into new lightweight student models, enabling continuous improvement without sacrificing low-latency gameplay.
+
+---
+
+## High-Level Flow
+
+1. **Auto Scaling Group launches EC2 instances** running Docker.
+2. Each EC2 runs many **Bot Containers**, each containing:
+
+   * Android Emulator
+   * Vision Module (TensorFlow Lite / lightweight CV)
+   * Physics + State Logic
+   * Lightweight Student Model (TensorFlow, optimized for latency)
+   * Control Module (input execution)
+3. Each student bot plays matches and generates:
+
+   * Observations
+   * Actions
+   * Rewards
+   * Game outcomes
+   * Optional logits for distillation
+4. All experience data is sent to **central storage (S3)** or a message queue.
+5. A dedicated **Teacher EC2 GPU instance**:
+
+   * Consumes all aggregated experience
+   * Trains a large, high-capacity neural network using RL / imitation
+   * Evaluates new teacher versions
+   * Distills teacher → student
+   * Publishes `student_latest` to S3
+6. All bot containers periodically fetch and load the latest student model between matches.
+
+---
+
+## Components
+
+### 1. Teacher Model (Central Brain)
+
+* Runs on GPU EC2
+* Large TensorFlow model
+* Trains on the combined experience from all student bots
+* Produces the highest-skill behavior
+* Generates distilled versions for deployment
+
+### 2. Student Model (Lightweight Runtime Brain)
+
+* Small TensorFlow Lite / compact TF model
+* Runs directly inside each bot container
+* Provides fast inference for real-time gameplay
+* Updated by pulling the latest distilled model from S3
+
+### 3. Bot Container Architecture
+
+Each container includes:
+
+* Android Emulator
+* Vision Module (pixel → structured state)
+* Physics Engine (movement prediction, elixir sim, rage/push logic)
+* Lightweight Student Neural Network
+* Action Controller (ADB/touch injection)
+
+### 4. Data Generation Layer
+
+* Each match played by a student bot yields:
+
+  * `(state, action, reward, next_state, done)`
+  * Model logits (optional)
+  * Timing and latency metadata
+* Data streamed to S3 or a message queue
+
+### 5. Infrastructure Layer
+
+* **Auto Scaling Group (EC2)** dynamically spawns worker machines
+* **Docker** orchestrates multiple bots per EC2
+* **S3** stores:
+
+  * Student model versions
+  * Teacher model versions
+  * Experience logs
+* **(Optional)** SQS or Kafka for experience queues
+
+---
+
+## Benefits of the Duality Approach
+
+### Scalability
+
+* Hundreds of student bots can run simultaneously
+* Massive gameplay data generated per hour
+
+### Performance
+
+* Students provide ultra-low-latency inference (local TF)
+* Teacher creates globally optimized policies
+
+### Continuous Learning
+
+* Teacher is always improving with new data
+* Students receive regular distilled updates
+
+### Robustness
+
+* Students are isolated per container
+* Teacher is centralized but never used for real-time action
+
+---
+
+## Model Update Cycle
+
+1. Students generate gameplay data.
+2. Teacher trains on this data.
+3. Teacher evaluates a new global version.
+4. Teacher distills a new student model.
+5. Students download `student_latest`.
+6. Deployment completes with minimal downtime.
+
+---
+
+## Summary
+
+This dual architecture balances **speed**, **scalability**, and **learning quality**. Lightweight student models enable massive parallel data generation and low-latency control. The heavyweight teacher model leverages aggregated data to create increasingly powerful strategies, distilling its intelligence back into student models for deployment.

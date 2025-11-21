@@ -1,0 +1,78 @@
+flowchart TB
+
+%% =============================
+%% STUDENTS  (Lightweight Bots)
+%% =============================
+
+    subgraph ASG["Auto Scaling Group (EC2 Workers)"]
+        direction LR
+
+        subgraph EC2a["EC2 Worker #1"]
+            direction TB
+
+            subgraph ContainerA["Bot Container"]
+                direction TB
+                EmuA["Android Emulator"]
+                VisionA["Lightweight Vision Model<br/>(TensorFlow Lite)"]
+                PhysicsA["Physics + State Engine"]
+                StudentA["Student Model<br/>(Small TF/TFLite)"]
+                ControlA["Controller<br/>(ADB / Input Injection)"]
+            end
+        end
+
+        subgraph EC2n["EC2 Worker #N"]
+            direction TB
+
+            subgraph ContainerN["Bot Container"]
+                direction TB
+                EmuN["Android Emulator"]
+                VisionN["Lightweight Vision Model<br/>(TensorFlow Lite)"]
+                PhysicsN["Physics + State Engine"]
+                StudentN["Student Model<br/>(Small TF/TFLite)"]
+                ControlN["Controller<br/>(ADB / Input Injection)"]
+            end
+        end
+    end
+
+
+%% =============================
+%% EXPERIENCE FLOW
+%% =============================
+
+    Logs[(Experience Logs<br/>State, Action, Reward, Logits)]
+
+
+%% =============================
+%% TEACHER  (Heavy Model)
+%% =============================
+
+    subgraph TeacherCluster["Teacher EC2 (GPU)"]
+        direction TB
+        Teacher["Teacher Model<br/>(Large TensorFlow)"]
+        Training["Training Loop<br/>RL + Imitation"]
+        Distill["Distillation<br/>Teacher → Student"]
+    end
+
+
+    Models[(S3 Storage<br/>Models & Versions)]
+
+
+%% CONNECTIONS
+
+%% Students generate data
+    StudentA -->|Generate Data| Logs
+    StudentN -->|Generate Data| Logs
+
+%% Teacher consumes data
+    Logs -->|Training Batches| Training
+    Training --> Teacher
+    Teacher --> Distill
+    Distill -->|Publish student_latest| Models
+
+%% Students pull new model
+    Models -->|Download New Student Model| StudentA
+    Models -->|Download New Student Model| StudentN
+
+%% Control loop inside container
+    EmuA --> VisionA --> PhysicsA --> StudentA --> ControlA --> EmuA
+    EmuN --> VisionN --> PhysicsN --> StudentN --> ControlN --> EmuN
