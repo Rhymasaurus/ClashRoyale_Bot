@@ -1,0 +1,22 @@
+### SPRINT for STUDENT_CONTROLLER
+
+### NEEDS
+# ability to controller emulator through a dockerized container
+# scanning of emulator frame per frame
+# pixel observation to guess certain cards
+# take inputs from tensor models and apply them in game
+# resource scanning see cards on hand
+### Tests
+# controlling
+# pixel observation
+# input control
+# resource scanning
+### Requirements
+``# We need light weight and fast code so we dont have slow bulky bots for our workers
+####
+ In this sprint we will use
+ deroid emulator  with Libhoudini
+ Null's royale APK for testing
+Install Magisk & Shamiko
+###
+

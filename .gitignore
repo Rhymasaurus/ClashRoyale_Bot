@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+*.egg
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# APK files (user-provided, not tracked)
+src/student_bot/apks/*.apk
+
+# Magisk build artifacts
+src/student_bot/.magisk-build/
+src/student_bot/config/magisk/magisk.tar
+
+# Environment (contains local config)
+.env
+src/student_bot/.env
+
+# Docker volumes
+redroid-data-*/
+
+# Misc
+*.log
+nul

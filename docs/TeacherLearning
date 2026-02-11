@@ -1,0 +1,21 @@
+### How does the teacher learn
+# Data generate by the student is sent viva a log <log data set TBA>
+# This log will have the following
+##- Video/Recording of Match
+##- Actions taken by student model
+##- logs of all plays listed by opponent and self
+##- Student model/version
+##- Date/Time
+##- Win/Lose
+--------
+### Teacher functions
+Get/Set Functions
+## Function value moves
+this function will see the actions taken by student model and oppennet and assigen vaules on the moves based on the effectivness of the move
+GetMoveValue
+### List of valuabe moves and list of non valuable moves
+# must create connections for example we must not assign a value that is good when a card does not fully counter or if a bad placement by a oppennet has given a full counter when one would not exist
+## Generate global model
+# use a small LLM model to look online for basic full counters for every card and compare to avg counters done by bots
+
+

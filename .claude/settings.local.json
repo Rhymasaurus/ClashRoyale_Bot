@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git ls-tree:*)",
+      "Bash(for branch in main dev-main documentation-main dev-main-VisonTracking)",
+      "Bash(do echo \"=== Branch: $branch ===\")",
+      "Bash(done)",
+      "WebSearch",
+      "Bash(dir:*)",
+      "Bash(test:*)",
+      "Bash(git -C \"C:\\\\Users\\\\Esmit\\\\IdeaProjects\\\\ClashRoyale_Bot\" log --all --oneline --graph)",
+      "Bash(git -C \"C:\\\\Users\\\\Esmit\\\\IdeaProjects\\\\ClashRoyale_Bot\" branch -a)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:gist.github.com)",
+      "WebFetch(domain:hub.docker.com)"
+    ]
+  }
+}
